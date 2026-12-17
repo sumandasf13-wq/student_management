@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>All Students</h2>
+<form method="GET" class="filter-form">
+    <input type="text" name="search" value="{{ search }}" placeholder="Search by name/email">
+    <select name="course"><option value="">All Courses</option>
+        {% for c in courses %}<option value="{{ c }}" {% if c == course_filter %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="status">
+        <option value="">All Status</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+    </select>
+    <select name="sort">
+        <option value="full_name" {% if sort == 'full_name' %}selected{% endif %}>Name A-Z</option>
+        <option value="-full_name" {% if sort == '-full_name' %}selected{% endif %}>Name Z-A</option>
+        <option value="enrollment_date" {% if sort == 'enrollment_date' %}selected{% endif %}>Oldest First</option>
+        <option value="-enrollment_date" {% if sort == '-enrollment_date' %}selected{% endif %}>Newest First</option>
+    </select>
+    <button type="submit">Search / Filter</button>
+</form>
+
+<table>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Course</th><th>Status</th><th>Action</th></tr>
+    {% for s in page_obj %}
+    <tr>
+        <td>{{ s.id }}</td><td>{{ s.full_name }}</td><td>{{ s.email }}</td>
+        <td>{{ s.phone }}</td><td>{{ s.course }}</td>
+        <td>{% if s.is_active %}Active{% else %}Inactive{% endif %}</td>
+        <td>
+            <a href="{% url 'student_detail' s.id %}">View</a> |
+            <a href="{% url 'student_update' s.id %}">Edit</a> |
+            <a href="{% url 'student_delete' s.id %}">Delete</a>
+        </td>
+    </tr>
+    {% empty %}<tr><td colspan="7">No students found</td></tr>{% endfor %}
+</table>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&search={{ search }}">Previous</a>{% endif %}
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&search={{ search }}">Next</a>{% endif %}
+</div>
+{% endblock %}
